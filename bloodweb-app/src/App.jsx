@@ -925,7 +925,7 @@ const CSS = `
 .foot { text-align:center; padding:22px 20px 30px; color:#5f5950; font-size:11.5px; letter-spacing:.3px; border-top:1px solid var(--line); }
 
 /* perk diamond */
-.perk-diamond { position:relative; display:inline-flex; align-items:center; justify-content:center; }
+.perk-diamond { position:relative; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
 .perk-diamond.clickable { cursor:pointer; }
 .pd-frame { position:absolute; inset:0; transform:rotate(45deg); border:2px solid; border-radius:3px;
   background:radial-gradient(circle at 50% 35%, #221a16, #0c0908); transition:.15s; }
