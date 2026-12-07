@@ -42,6 +42,7 @@ const T = {
     cancel: "Annuler", publish: "Publier le build",
     needTitle: "Donne un titre à ton build.", needFour: "Sélectionne exactement 4 perks.",
     selected: "sélectionnées", filterPerk: "Filtrer les perks…",
+    allPerks: "Toutes les perks", perkSearchPh: "Chercher une perk ou un personnage…", noPerkFound: "Aucune perk trouvée.",
     published: "Build publié dans le Brouillard !", perks: "perks", builds: "builds",
     aiBtn: "Build IA", aiTitle: "Générer un build avec l'IA",
     aiPh: "Décris le build voulu : ex. « anti-tunnel survivant », « pression générateur tueur », « build furtif »…",
@@ -87,6 +88,7 @@ const T = {
     cancel: "Cancel", publish: "Publish build",
     needTitle: "Give your build a title.", needFour: "Select exactly 4 perks.",
     selected: "selected", filterPerk: "Filter perks…",
+    allPerks: "All perks", perkSearchPh: "Search a perk or a character…", noPerkFound: "No perk found.",
     published: "Build published into the Fog!", perks: "perks", builds: "builds",
     aiBtn: "AI Build", aiTitle: "Generate a build with AI",
     aiPh: "Describe the build you want: e.g. \"anti-tunnel survivor\", \"gen-pressure killer\", \"stealth build\"…",
@@ -132,6 +134,7 @@ const T = {
     cancel: "Cancelar", publish: "Publicar build",
     needTitle: "Ponle un título a tu build.", needFour: "Selecciona exactamente 4 perks.",
     selected: "seleccionadas", filterPerk: "Filtrar perks…",
+    allPerks: "Todas las perks", perkSearchPh: "Buscar una perk o un personaje…", noPerkFound: "No se encontró ninguna perk.",
     published: "¡Build publicada en la Niebla!", perks: "perks", builds: "builds",
     aiBtn: "Build IA", aiTitle: "Generar una build con IA",
     aiPh: "Describe la build que quieres: ej. « anti-túnel superviviente », « presión de generador asesino »…",
@@ -209,6 +212,7 @@ export default function App() {
   const [showCreate, setShowCreate] = useState(false);
   const [editing, setEditing] = useState(null);
   const [showAuth, setShowAuth] = useState(false);
+  const [showPerks, setShowPerks] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [toast, setToast] = useState("");
   const [detail, setDetail] = useState(null);
@@ -433,6 +437,9 @@ export default function App() {
             <button key={k} className={"sort-btn" + (sort === k ? " on" : "")} onClick={() => setSort(k)}>{lab}</button>
           ))}
         </div>
+        <button className="btn-ghost all-perks-btn" onClick={() => setShowPerks(true)}>
+          <span className="ap-icon">◆</span> {t.allPerks}
+        </button>
         <button className="btn-blood" onClick={() => (me ? setShowCreate(true) : flash(t.mustLoginPropose))}>
           <span className="plus">+</span> {t.propose}
         </button>
@@ -566,6 +573,8 @@ export default function App() {
 
       {showAuth && <AuthModal t={t} onClose={() => setShowAuth(false)} flash={flash} />}
 
+      {showPerks && <PerksModal t={t} lang={lang} onClose={() => setShowPerks(false)} setDetail={setDetail} />}
+
       {detail && <PerkDetail perk={detail} t={t} lang={lang} onClose={() => setDetail(null)} />}
     </div>
   );
@@ -649,6 +658,49 @@ function PerkDetail({ perk, t, lang, onClose }) {
           </div>
         </div>
         <p className="detail-desc">{pDesc(perk, lang) || "—"}</p>
+      </div>
+    </div>
+  );
+}
+
+// Catalogue de toutes les perks (accessible sans connexion)
+function PerksModal({ t, lang, onClose, setDetail }) {
+  const [side, setSide] = useState("all");
+  const [q, setQ] = useState("");
+  const list = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    return PERKS
+      .filter((p) => (side === "all" || p.side === side) && (!s || (p.name + " " + (p.fr || "") + " " + (p.es || "") + " " + (p.charEn || "") + " " + (p.charFr || "") + " " + (p.charEs || "")).toLowerCase().includes(s)))
+      .sort((a, b) => pName(a, lang).localeCompare(pName(b, lang), lang));
+  }, [side, q, lang]);
+  const charOf = (p) => (lang === "fr" ? p.charFr : lang === "es" ? p.charEs : p.charEn) || (lang === "en" ? "Base perk" : lang === "es" ? "Perk básica" : "Perk de base");
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="modal perks-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <h2>{t.allPerks}</h2>
+          <button className="close" onClick={onClose}>✕</button>
+        </div>
+        <div className="pm-controls">
+          <div className="side-toggle">
+            {[["all", t.all], ["survivor", t.survivor], ["killer", t.killer]].map(([k, lab]) => (
+              <button key={k} className={"side-btn s-" + k + (side === k ? " on" : "")} onClick={() => setSide(k)}>{lab}</button>
+            ))}
+          </div>
+          <input className="search" placeholder={t.perkSearchPh} value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <div className="pool-count">{list.length} {t.perks}</div>
+        {list.length === 0 ? <p className="pm-empty">{t.noPerkFound}</p> : (
+          <div className="pm-grid">
+            {list.map((p) => (
+              <button key={p.id} className="pm-item" onClick={() => setDetail(p)} title={pDesc(p, lang)}>
+                <PerkDiamond perk={p} size={64} />
+                <span className="pm-name">{pName(p, lang)}</span>
+                <span className="pm-char">{charOf(p)}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -997,6 +1049,19 @@ const CSS = `
 .char-badge.base { color:var(--muted); opacity:.85; }
 .detail-desc { font-size:14.5px; line-height:1.6; color:#d4ccbf; margin:0; }
 .pool-item { position:relative; }
+.all-perks-btn { display:inline-flex; align-items:center; gap:7px; font-weight:700; }
+.all-perks-btn .ap-icon { color:var(--blood); font-size:13px; }
+.perks-modal { max-width:860px; }
+.pm-controls { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.pm-controls .search { min-width:200px; }
+.pm-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:20px 8px; margin-top:12px;
+  max-height:62vh; overflow-y:auto; padding:12px 4px 4px; }
+.pm-item { background:none; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; padding:4px; border-radius:10px; }
+.pm-item:hover { background:rgba(192,40,45,.08); }
+.pm-item .perk-diamond { margin-bottom:6px; }
+.pm-name { font-size:11.5px; font-weight:700; color:var(--bone); text-align:center; line-height:1.2; }
+.pm-char { font-size:10px; color:var(--muted); text-align:center; line-height:1.15; }
+.pm-empty { text-align:center; color:var(--muted); padding:30px 0; }
 .pool-info { position:absolute; top:-2px; right:6px; z-index:4; width:16px; height:16px; border-radius:50%;
   background:rgba(0,0,0,.6); border:1px solid var(--line); color:var(--muted); font-size:10px; font-weight:700;
   font-style:italic; font-family:'Cinzel',serif; display:flex; align-items:center; justify-content:center; opacity:0; transition:.15s; }
