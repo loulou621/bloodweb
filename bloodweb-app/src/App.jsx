@@ -229,6 +229,12 @@ export default function App() {
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // Clic sur le logo : retour à l'accueil (filtres remis à zéro, page 1, en haut)
+  const goHome = () => {
+    setAuthorView(null); setSide("all"); setTagFilter("all"); setQuery(""); setSort("top"); setPage(1); setDetail(null);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const changeLang = (l) => { setLang(l); try { localStorage.setItem("dbd_lang", l); } catch {} };
 
   const fetchAll = async () => {
@@ -381,11 +387,13 @@ export default function App() {
 
       <header className="topbar">
         <div className="brand">
-          <span className="brand-mark">◆</span>
-          <div>
-            <h1 className="brand-name">BLOODWEB</h1>
-            <p className="brand-tag">{t.tagline}</p>
-          </div>
+          <a className="brand-home" href="/" onClick={(e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return; e.preventDefault(); goHome(); }}>
+            <span className="brand-mark">◆</span>
+            <div>
+              <h1 className="brand-name">BLOODWEB</h1>
+              <p className="brand-tag">{t.tagline}</p>
+            </div>
+          </a>
           <a className="twitch-btn" href="https://www.twitch.tv/twitchpogoo621" target="_blank" rel="noopener noreferrer" title="Twitch twitchpogoo621">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg><span>Twitch</span>
           </a>
@@ -782,6 +790,8 @@ const CSS = `
 .topbar { display:flex; justify-content:space-between; align-items:flex-start; gap:16px;
   padding:22px clamp(16px,4vw,46px) 14px; flex-wrap:wrap; border-bottom:1px solid var(--line); }
 .brand { display:flex; align-items:center; gap:14px; }
+.brand-home { display:flex; align-items:center; gap:14px; color:inherit; text-decoration:none; cursor:pointer; }
+.brand-home:hover .brand-name { color:#fff; }
 .brand-mark { color:var(--blood); font-size:30px; filter:drop-shadow(0 0 10px rgba(192,40,45,.7)); animation:pulse 3.5s ease-in-out infinite; }
 @keyframes pulse { 0%,100%{opacity:.75; transform:rotate(0deg)} 50%{opacity:1; transform:rotate(8deg)} }
 .brand-name { font-family:'Cinzel Decorative',serif; font-weight:900; font-size:clamp(22px,3.4vw,34px);
